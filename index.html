@@ -1177,17 +1177,17 @@
 
             generateCustomer() {
                 if (this.blockCustomersActive) return;
-                if (this.customers.length >= 8) return;
+                if (this.customers.length >= 5) return;
 
                 const hour = this.gameState.hour;
                 const minute = this.gameState.minute;
                 
-                let baseRate = 0.02;
+                let baseRate = 0.008;
                 
                 if ((hour >= 11 && hour < 13) || (hour >= 17 && hour < 19)) {
-                    baseRate = 0.06;
+                    baseRate = 0.025;
                 } else if (hour >= 9 && hour < 21) {
-                    baseRate = 0.03;
+                    baseRate = 0.012;
                 }
 
                 const weather = this.weatherTypes.find(w => w.name === this.gameState.weather);
@@ -1195,10 +1195,10 @@
                     baseRate *= weather.customerMultiplier;
                 }
 
-                baseRate *= (1 + this.gameState.reputation / 200);
+                baseRate *= (1 + this.gameState.reputation / 300);
 
                 if (this.doubleCustomersActive) {
-                    baseRate *= 2;
+                    baseRate *= 1.5;
                 }
 
                 if (Math.random() > baseRate) return;
@@ -1209,15 +1209,17 @@
 
                 const productId = availableProducts[Math.floor(Math.random() * availableProducts.length)];
                 const product = this.products[productId];
-                const quantity = Math.floor(Math.random() * 3) + 1;
+                const quantity = Math.floor(Math.random() * 2) + 1;
 
-                let waitTime = 30000;
+                let waitTime = 45000;
                 if (this.upgrades.biggerStall.owned) {
-                    waitTime *= 1.15;
+                    waitTime *= 1.2;
                 }
                 if (weather && weather.moodMultiplier < 1) {
                     waitTime *= weather.moodMultiplier;
                 }
+
+                const targetX = 100 + this.customers.length * 70;
 
                 const customer = {
                     id: Date.now() + Math.random(),
@@ -1228,11 +1230,15 @@
                     waitTime: waitTime,
                     maxWaitTime: waitTime,
                     color: this.customerColors[Math.floor(Math.random() * this.customerColors.length)],
-                    x: -50
+                    x: -50,
+                    targetX: targetX,
+                    moving: true,
+                    arrived: false
                 };
 
                 this.customers.push(customer);
                 this.renderCustomer(customer);
+                this.addLog(`👋 一位新顾客来了！想要 ${product.name}`, 'info');
             }
 
             updateCustomers() {
@@ -1241,18 +1247,26 @@
                 for (let i = this.customers.length - 1; i >= 0; i--) {
                     const customer = this.customers[i];
                     
-                    if (customer.x < 150) {
-                        customer.x += 2;
+                    if (customer.moving && customer.x < customer.targetX) {
+                        customer.x += 3;
+                        if (customer.x >= customer.targetX) {
+                            customer.x = customer.targetX;
+                            customer.moving = false;
+                            customer.arrived = true;
+                        }
                     }
 
-                    customer.waitTime -= 100;
+                    if (customer.arrived) {
+                        customer.waitTime -= 100;
+                    }
 
                     const customerEl = document.getElementById(`customer-${customer.id}`);
                     if (customerEl) {
                         customerEl.style.left = `${customer.x}px`;
+                        customerEl.style.zIndex = 1000 + i;
                         
                         const waitFill = customerEl.querySelector('.wait-time-fill');
-                        if (waitFill) {
+                        if (waitFill && customer.arrived) {
                             const percentage = (customer.waitTime / customer.maxWaitTime * 100);
                             waitFill.style.width = `${percentage}%`;
                             
@@ -1262,13 +1276,16 @@
                             } else if (percentage < 60) {
                                 waitFill.style.background = '#FFA500';
                             }
+                        } else if (waitFill && !customer.arrived) {
+                            waitFill.style.width = '100%';
+                            waitFill.style.background = '#4CAF50';
                         }
                     }
 
-                    if (customer.waitTime <= 0) {
+                    if (customer.arrived && customer.waitTime <= 0) {
                         this.removeCustomer(customer.id);
                         this.gameState.customersLost += 1;
-                        this.gameState.reputation = Math.max(0, this.gameState.reputation - 2);
+                        this.gameState.reputation = Math.max(0, this.gameState.reputation - 3);
                         this.addLog(`😠 一位顾客等不及离开了...`, 'warning');
                         this.updateReputationDisplay();
                     }
@@ -1335,6 +1352,20 @@
                 if (customerEl) {
                     customerEl.style.opacity = '0';
                     setTimeout(() => customerEl.remove(), 300);
+                }
+
+                this.rearrangeCustomers();
+            }
+
+            rearrangeCustomers() {
+                for (let i = 0; i < this.customers.length; i++) {
+                    const customer = this.customers[i];
+                    const newTargetX = 100 + i * 70;
+                    
+                    if (customer.targetX !== newTargetX) {
+                        customer.targetX = newTargetX;
+                        customer.moving = true;
+                    }
                 }
             }
 
