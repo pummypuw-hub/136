@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古镇霉豆腐摆摊记</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+            background: linear-gradient(135deg, #f5f0e1 0%, #e8dcc8 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 顶部栏 */
+        #top-bar {
+            background: linear-gradient(90deg, #8B4513, #A0522D, #8B4513);
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            border-bottom: 3px solid #5D3A1A;
+        }
+
+        #game-title {
+            font-size: 24px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #gold-display {
+            background: rgba(255,215,0,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 18px;
+            border: 2px solid #FFD700;
+        }
+
+        #datetime-display {
+            background: rgba(0,0,0,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+        }
+
+        #weather-display {
+            background: rgba(135,206,235,0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 16px;
+        }
+
+        /* 主内容区 */
+        #main-container {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* 左侧面板 */
+        #left-panel {
+            width: 280px;
+            background: linear-gradient(180deg, #DEB887, #D2B48C);
+            padding: 15px;
+            overflow-y: auto;
+            border-right: 3px solid #8B4513;
+        }
+
+        .panel-title {
+            background: #8B4513;
+            color: #fff;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .stall-info {
+            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .inventory-section {
+            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .inventory-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            margin: 5px 0;
+            background: #f9f3e9;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        .product-item {
+            background: #fff8e6;
+            border-left: 4px solid #FF6347;
+        }
+
+        .material-item {
+            background: #e6ffe6;
+            border-left: 4px solid #32CD32;
+        }
+
+        .craft-section {
+            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .craft-recipe {
+            background: #fff;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 2px solid #ccc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .craft-recipe:hover {
+            border-color: #8B4513;
+            background: #f5f0e1;
+        }
+
+        .craft-recipe.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: #f0f0f0;
+        }
+
+        .craft-recipe.queued {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+        }
+
+        .recipe-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .recipe-details {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .crafting-queue {
+            background: #ffe4b5;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border: 2px dashed #FF8C00;
+        }
+
+        .queue-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 5px;
+            margin: 3px 0;
+            background: #fff;
+            border-radius: 3px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.3s;
+        }
+
+        /* 中间游戏区 */
+        #game-area {
+            flex: 1;
+            background: linear-gradient(180deg, #87CEEB 0%, #98D8E8 40%, #E8DCC8 40%, #D2B48C 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #street-scene {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(0deg, #8B7355 0%, #A08060 50%, #B89778 100%);
+            border-top: 4px solid #6B5344;
+        }
+
+        #stall-area {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 100px;
+            background: #8B4513;
+            border-radius: 5px 5px 0 0;
+            border: 3px solid #5D3A1A;
+            text-align: center;
+            padding-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        #stall-area::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            left: -10px;
+            right: -10px;
+            height: 40px;
+            background: #D2691E;
+            border-radius: 5px 5px 0 0;
+            border: 2px solid #8B4513;
+        }
+
+        #stall-sign {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #FFE4B5;
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #8B4513;
+            border: 2px solid #D2691E;
+            white-space: nowrap;
+        }
+
+        #player-character {
+            position: absolute;
+            bottom: 120px;
+            left: calc(50% + 80px);
+            width: 40px;
+            height: 60px;
+            background: #4169E1;
+            border-radius: 10px 10px 5px 5px;
+        }
+
+        #player-character::before {
+            content: '';
+            position: absolute;
+            top: -25px;
+            left: 5px;
+            width: 30px;
+            height: 30px;
+            background: #FFDAB9;
+            border-radius: 50%;
+        }
+
+        .customer {
+            position: absolute;
+            bottom: 120px;
+            width: 35px;
+            height: 50px;
+            border-radius: 8px 8px 5px 5px;
+            cursor: pointer;
+            transition: left 0.5s ease, opacity 0.3s;
+            z-index: 10;
+        }
+
+        .customer:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255,255,0,0.6);
+        }
+
+        .customer-angry {
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            75% { transform: translateX(3px); }
+        }
+
+        .customer::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 25px;
+            background: #FFDAB9;
+            border-radius: 50%;
+        }
+
+        .customer-bubble {
+            position: absolute;
+            top: -80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 2px solid #8B4513;
+            font-size: 11px;
+            white-space: nowrap;
+            z-index: 20;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .customer-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-top: 10px solid #fff;
+        }
+
+        .wait-time-bar {
+            position: absolute;
+            top: -30px;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: #ddd;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .wait-time-fill {
+            height: 100%;
+            background: #4CAF50;
+            transition: width 0.1s;
+        }
+
+        /* 右侧面板 */
+        #right-panel {
+            width: 280px;
+            background: linear-gradient(180deg, #E6E6FA, #D8BFD8);
+            padding: 15px;
+            overflow-y: auto;
+            border-left: 3px solid #8B4513;
+        }
+
+        .upgrade-section {
+            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .upgrade-item {
+            background: #fff;
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 5px;
+            border: 2px solid #ccc;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upgrade-item:hover {
+            border-color: #9370DB;
+            background: #f5f0ff;
+        }
+
+        .upgrade-item.owned {
+            border-color: #4CAF50;
+            background: #e8f5e9;
+            cursor: default;
+        }
+
+        .upgrade-item.locked {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .upgrade-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-cost {
+            color: #FF6347;
+            font-size: 14px;
+        }
+
+        .upgrade-desc {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .recipe-section {
+            background: rgba(255,255,255,0.8);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        /* 底部栏 */
+        #bottom-bar {
+            background: linear-gradient(90deg, #333, #444, #333);
+            color: #fff;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 3px solid #222;
+        }
+
+        #tips-display {
+            background: rgba(255,255,255,0.1);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        #message-log {
+            flex: 1;
+            margin-left: 20px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 12px;
+            border-radius: 5px;
+            height: 40px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        #message-log::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #message-log::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        .log-entry {
+            margin: 2px 0;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+
+        .log-info { background: rgba(100,149,237,0.3); }
+        .log-success { background: rgba(50,205,50,0.3); }
+        .log-warning { background: rgba(255,165,0,0.3); }
+        .log-error { background: rgba(255,69,0,0.3); }
+
+        /* 事件弹窗 */
+        #event-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #fff, #f5f0e1);
+            padding: 30px;
+            border-radius: 15px;
+            border: 4px solid #8B4513;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 1000;
+            text-align: center;
+            max-width: 400px;
+            display: none;
+        }
+
+        #event-popup h3 {
+            color: #8B4513;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        #event-popup p {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        #event-popup button {
+            background: linear-gradient(135deg, #8B4513, #A0522D);
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #event-popup button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(139,69,19,0.4);
+        }
+
+        /* 每日结算弹窗 */
+        #daily-summary {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #fff8e6, #ffe4b5);
+            padding: 40px;
+            border-radius: 20px;
+            border: 4px solid #DAA520;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            z-index: 1000;
+            text-align: center;
+            max-width: 500px;
+            display: none;
+        }
+
+        #daily-summary h2 {
+            color: #8B4513;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            margin: 8px 0;
+            background: rgba(255,255,255,0.6);
+            border-radius: 10px;
+            font-size: 18px;
+        }
+
+        .summary-item.income { color: #228B22; }
+        .summary-item.expense { color: #DC143C; }
+        .summary-item.total { font-weight: bold; font-size: 20px; }
+
+        #daily-summary button {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #DAA520, #FFD700);
+            color: #8B4513;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        #daily-summary button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(218,165,32,0.4);
+        }
+
+        /* 控制按钮 */
+        #control-buttons {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #666, #888);
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(135deg, #888, #aaa);
+            transform: scale(1.05);
+        }
+
+        .control-btn.save { background: linear-gradient(135deg, #4CAF50, #45a049); }
+        .control-btn.save:hover { background: linear-gradient(135deg, #45a049, #4CAF50); }
+
+        /* 口碑条 */
+        #reputation-bar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            color: #fff;
+            font-size: 14px;
+            z-index: 100;
+        }
+
+        #reputation-fill {
+            display: inline-block;
+            width: 100px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        #reputation-fill div {
+            height: 100%;
+            background: linear-gradient(90deg, #FFD700, #FFA500);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部栏 -->
+    <div id="top-bar">
+        <div id="game-title">🏮 古镇霉豆腐摆摊记 🏮</div>
+        <div id="gold-display">💰 金币: <span id="gold">0</span></div>
+        <div id="datetime-display">📅 <span id="date">第1天</span> | ⏰ <span id="time">08:00</span></div>
+        <div id="weather-display">🌤️ 天气: <span id="weather">晴天</span></div>
+    </div>
+
+    <!-- 主内容区 -->
+    <div id="main-container">
+        <!-- 左侧面板 -->
+        <div id="left-panel">
+            <div class="panel-title">📋 摊位信息</div>
+            <div class="stall-info">
+                <div class="info-item">
+                    <span>摊位名称:</span>
+                    <span id="stall-name">张记霉豆腐</span>
+                </div>
+                <div class="info-item">
+                    <span>摊位等级:</span>
+                    <span id="stall-level">Lv.1</span>
+                </div>
+                <div class="info-item">
+                    <span>制作槽位:</span>
+                    <span id="craft-slots">1/2</span>
+                </div>
+                <div class="info-item">
+                    <span>今日收入:</span>
+                    <span id="today-income">0</span>
+                </div>
+                <div class="info-item">
+                    <span>今日支出:</span>
+                    <span id="today-expense">0</span>
+                </div>
+            </div>
+
+            <div class="panel-title">📦 产品库存</div>
+            <div class="inventory-section" id="product-inventory">
+            </div>
+
+            <div class="panel-title">🥣 食材库存</div>
+            <div class="inventory-section" id="material-inventory">
+            </div>
+
+            <div class="panel-title">👨‍🍳 制作</div>
+            <div class="craft-section">
+                <div id="craft-recipes">
+                </div>
+                <div class="crafting-queue" id="crafting-queue">
+                    <div style="font-weight: bold; margin-bottom: 8px;">📥 制作队列</div>
+                    <div id="queue-items">暂无制作任务</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 中间游戏区 -->
+        <div id="game-area">
+            <div id="control-buttons">
+                <button class="control-btn save" onclick="game.saveGame()">💾 保存</button>
+                <button class="control-btn" onclick="game.loadGame()">📂 读取</button>
+                <button class="control-btn" onclick="game.buyMaterials()">🛒 进货</button>
+            </div>
+
+            <div id="reputation-bar">
+                👍 口碑: <span id="reputation-text">一般</span>
+                <span id="reputation-fill"><div id="reputation-progress" style="width: 50%"></div></span>
+            </div>
+
+            <div id="street-scene">
+                <div id="stall-area">
+                    <div id="stall-sign">张记霉豆腐</div>
+                    <div style="color: #fff; font-size: 12px;">新鲜出炉</div>
+                    <div style="color: #FFD700; font-size: 10px;">传统工艺</div>
+                </div>
+                <div id="player-character"></div>
+            </div>
+        </div>
+
+        <!-- 右侧面板 -->
+        <div id="right-panel">
+            <div class="panel-title">⬆️ 升级</div>
+            <div class="upgrade-section" id="upgrade-panel">
+            </div>
+
+            <div class="panel-title">📖 配方解锁</div>
+            <div class="recipe-section" id="recipe-panel">
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部栏 -->
+    <div id="bottom-bar">
+        <div id="tips-display">💡 提示: <span id="current-tip">点击左侧配方开始制作霉豆腐，点击顾客进行销售！</span></div>
+        <div id="message-log"></div>
+    </div>
+
+    <!-- 事件弹窗 -->
+    <div id="event-popup">
+        <h3 id="event-title">事件</h3>
+        <p id="event-description">事件描述</p>
+        <button onclick="game.closeEvent()">确定</button>
+    </div>
+
+    <!-- 每日结算弹窗 -->
+    <div id="daily-summary">
+        <h2>📊 今日营业结算</h2>
+        <div id="summary-content">
+        </div>
+        <button onclick="game.nextDay()">开始新的一天</button>
+    </div>
+
+    <script>
+        class MafuGame {
+            constructor() {
+                this.gameState = {
+                    gold: 200,
+                    day: 1,
+                    hour: 8,
+                    minute: 0,
+                    weather: '晴天',
+                    reputation: 50,
+                    todayIncome: 0,
+                    todayExpense: 0,
+                    customersServed: 0,
+                    customersLost: 0,
+                    stallLevel: 1,
+                    craftSlots: 2,
+                    currentEvent: null,
+                    eventActive: false
+                };
+
+                this.products = {
+                    original: { name: '原味霉豆腐', price: 15, unlocked: true },
+                    spicy: { name: '香辣霉豆腐', price: 20, unlocked: true },
+                    hot: { name: '麻辣霉豆腐', price: 22, unlocked: false, unlockCost: 300 },
+                    fiveSpice: { name: '五香霉豆腐', price: 25, unlocked: false, unlockCost: 500 },
+                    garlic: { name: '蒜香霉豆腐', price: 23, unlocked: false, unlockCost: 400 },
+                    blackBean: { name: '豆豉霉豆腐', price: 28, unlocked: false, unlockCost: 800 }
+                };
+
+                this.recipes = {
+                    original: {
+                        name: '原味霉豆腐',
+                        productId: 'original',
+                        craftTime: 30,
+                        cost: 5,
+                        ingredients: { tofu: 5, salt: 3 }
+                    },
+                    spicy: {
+                        name: '香辣霉豆腐',
+                        productId: 'spicy',
+                        craftTime: 35,
+                        cost: 7,
+                        ingredients: { tofu: 5, salt: 3, chili: 2 }
+                    },
+                    hot: {
+                        name: '麻辣霉豆腐',
+                        productId: 'hot',
+                        craftTime: 40,
+                        cost: 9,
+                        ingredients: { tofu: 5, salt: 3, chili: 3, pepper: 2 }
+                    },
+                    fiveSpice: {
+                        name: '五香霉豆腐',
+                        productId: 'fiveSpice',
+                        craftTime: 45,
+                        cost: 10,
+                        ingredients: { tofu: 5, salt: 3, fiveSpicePowder: 2 }
+                    },
+                    garlic: {
+                        name: '蒜香霉豆腐',
+                        productId: 'garlic',
+                        craftTime: 38,
+                        cost: 8,
+                        ingredients: { tofu: 5, salt: 3, garlic: 4 }
+                    },
+                    blackBean: {
+                        name: '豆豉霉豆腐',
+                        productId: 'blackBean',
+                        craftTime: 50,
+                        cost: 12,
+                        ingredients: { tofu: 5, salt: 3, blackBean: 3 }
+                    }
+                };
+
+                this.materials = {
+                    tofu: { name: '豆腐', stock: 30, cost: 1 },
+                    salt: { name: '食盐', stock: 20, cost: 0.5 },
+                    chili: { name: '辣椒', stock: 15, cost: 1.5 },
+                    pepper: { name: '花椒', stock: 10, cost: 2 },
+                    fiveSpicePowder: { name: '五香粉', stock: 8, cost: 2.5 },
+                    garlic: { name: '大蒜', stock: 12, cost: 1 },
+                    blackBean: { name: '豆豉', stock: 8, cost: 3 }
+                };
+
+                this.inventory = {
+                    original: 3,
+                    spicy: 2,
+                    hot: 0,
+                    fiveSpice: 0,
+                    garlic: 0,
+                    blackBean: 0
+                };
+
+                this.upgrades = {
+                    extraSlot: {
+                        name: '增加制作槽',
+                        description: '增加1个制作槽位',
+                        cost: 500,
+                        owned: false,
+                        effect: '增加制作槽'
+                    },
+                    fasterCraft: {
+                        name: '快速制作',
+                        description: '制作时间减少20%',
+                        cost: 800,
+                        owned: false,
+                        effect: '制作速度+20%'
+                    },
+                    biggerStall: {
+                        name: '扩大摊位',
+                        description: '顾客等待时间增加15%',
+                        cost: 600,
+                        owned: false,
+                        effect: '顾客耐心+15%'
+                    },
+                    reputationBooster: {
+                        name: '口碑宣传',
+                        description: '口碑提升效果翻倍',
+                        cost: 1000,
+                        owned: false,
+                        effect: '口碑效果x2'
+                    }
+                };
+
+                this.weatherTypes = [
+                    { name: '晴天', emoji: '☀️', customerMultiplier: 1.0, moodMultiplier: 1.0 },
+                    { name: '多云', emoji: '⛅', customerMultiplier: 0.9, moodMultiplier: 1.0 },
+                    { name: '小雨', emoji: '🌧️', customerMultiplier: 0.6, moodMultiplier: 0.8 },
+                    { name: '大雨', emoji: '🌧️', customerMultiplier: 0.4, moodMultiplier: 0.7 },
+                    { name: '炎热', emoji: '🌡️', customerMultiplier: 0.7, moodMultiplier: 0.85 },
+                    { name: '寒冷', emoji: '❄️', customerMultiplier: 0.5, moodMultiplier: 0.75 }
+                ];
+
+                this.events = [
+                    {
+                        name: '城管检查',
+                        description: '城管来检查了！你需要暂时躲避5分钟，这段时间无法接待顾客。',
+                        duration: 5,
+                        effect: 'blockCustomers',
+                        probability: 0.05
+                    },
+                    {
+                        name: '美食节',
+                        description: '古镇举办美食节！接下来的10分钟内，顾客数量翻倍！',
+                        duration: 10,
+                        effect: 'doubleCustomers',
+                        probability: 0.08
+                    },
+                    {
+                        name: '老顾客光临',
+                        description: '一位老顾客带来了一群朋友！口碑+5，立即获得3位顾客。',
+                        effect: 'bonusCustomers',
+                        bonus: 3,
+                        reputationBonus: 5,
+                        probability: 0.1
+                    },
+                    {
+                        name: '食材涨价',
+                        description: '最近食材涨价了！下次进货成本增加20%。',
+                        effect: 'priceIncrease',
+                        probability: 0.06
+                    },
+                    {
+                        name: '幸运抽奖',
+                        description: '你参与了街头抽奖，中了三等奖！获得50金币。',
+                        effect: 'bonusGold',
+                        bonus: 50,
+                        probability: 0.07
+                    },
+                    {
+                        name: '负面评价',
+                        description: '一位顾客对你的服务不满意，在网上发了负面评价。口碑-10。',
+                        effect: 'reputationLoss',
+                        loss: 10,
+                        probability: 0.05
+                    }
+                ];
+
+                this.craftingQueue = [];
+                this.customers = [];
+                this.gameLoop = null;
+                this.priceIncreaseActive = false;
+                this.doubleCustomersActive = false;
+                this.blockCustomersActive = false;
+
+                this.customerColors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', '#FFEAA7', '#DDA0DD', '#98D8C8'];
+                
+                this.tips = [
+                    '点击左侧配方开始制作霉豆腐，点击顾客进行销售！',
+                    '饭点时间（11:00-13:00，17:00-19:00）顾客会更多！',
+                    '好口碑能吸引更多顾客，服务好每一位客人！',
+                    '记得及时进货，食材不足会影响制作！',
+                    '解锁新配方可以卖更高的价格！',
+                    '升级摊位可以提升经营效率！',
+                    '天气会影响顾客数量和心情，注意看天气预报！',
+                    '随机事件可能带来惊喜或挑战，保持警惕！'
+                ];
+            }
+
+            init() {
+                this.loadGame();
+                this.updateUI();
+                this.startGameLoop();
+                this.addLog('🎮 游戏开始！欢迎来到古镇霉豆腐摆摊记！', 'info');
+                this.rotateTips();
+            }
+
+            startGameLoop() {
+                this.gameLoop = setInterval(() => {
+                    this.update();
+                }, 100);
+            }
+
+            update() {
+                this.updateTime();
+                this.updateCrafting();
+                this.updateCustomers();
+                this.checkRandomEvent();
+            }
+
+            updateTime() {
+                this.gameState.minute += 1;
+                if (this.gameState.minute >= 60) {
+                    this.gameState.minute = 0;
+                    this.gameState.hour += 1;
+                    
+                    if (this.gameState.hour === 8) {
+                        this.generateWeather();
+                    }
+                    
+                    if (this.gameState.hour >= 22) {
+                        this.endDay();
+                    }
+                }
+                this.updateTimeDisplay();
+            }
+
+            generateWeather() {
+                const index = Math.floor(Math.random() * this.weatherTypes.length);
+                const weather = this.weatherTypes[index];
+                this.gameState.weather = weather.name;
+                document.getElementById('weather').textContent = `${weather.emoji} ${weather.name}`;
+                this.addLog(`🌤️ 今日天气: ${weather.name}`, 'info');
+            }
+
+            updateTimeDisplay() {
+                const hourStr = this.gameState.hour.toString().padStart(2, '0');
+                const minuteStr = this.gameState.minute.toString().padStart(2, '0');
+                document.getElementById('time').textContent = `${hourStr}:${minuteStr}`;
+                document.getElementById('date').textContent = `第${this.gameState.day}天`;
+            }
+
+            updateCrafting() {
+                for (let i = this.craftingQueue.length - 1; i >= 0; i--) {
+                    const item = this.craftingQueue[i];
+                    item.progress += 100;
+                    
+                    if (item.progress >= item.totalTime) {
+                        this.inventory[item.recipe.productId] += 1;
+                        this.craftingQueue.splice(i, 1);
+                        this.addLog(`✅ ${item.recipe.name} 制作完成！`, 'success');
+                        this.updateUI();
+                    }
+                }
+                this.updateCraftingQueueDisplay();
+            }
+
+            startCrafting(recipeId) {
+                const recipe = this.recipes[recipeId];
+                const product = this.products[recipe.productId];
+                
+                if (!product.unlocked) {
+                    this.addLog(`❌ ${recipe.name} 配方尚未解锁！`, 'error');
+                    return;
+                }
+
+                if (this.craftingQueue.length >= this.gameState.craftSlots) {
+                    this.addLog(`❌ 制作槽位已满！`, 'warning');
+                    return;
+                }
+
+                for (const [materialId, amount] of Object.entries(recipe.ingredients)) {
+                    if (this.materials[materialId].stock < amount) {
+                        this.addLog(`❌ 食材不足：${this.materials[materialId].name}`, 'error');
+                        return;
+                    }
+                }
+
+                if (this.gameState.gold < recipe.cost) {
+                    this.addLog(`❌ 金币不足！需要 ${recipe.cost} 金币`, 'error');
+                    return;
+                }
+
+                for (const [materialId, amount] of Object.entries(recipe.ingredients)) {
+                    this.materials[materialId].stock -= amount;
+                }
+
+                this.gameState.gold -= recipe.cost;
+                this.gameState.todayExpense += recipe.cost;
+
+                let craftTime = recipe.craftTime * 1000;
+                if (this.upgrades.fasterCraft.owned) {
+                    craftTime *= 0.8;
+                }
+
+                this.craftingQueue.push({
+                    recipe: recipe,
+                    recipeId: recipeId,
+                    progress: 0,
+                    totalTime: craftTime
+                });
+
+                this.addLog(`👨‍🍳 开始制作 ${recipe.name}...`, 'info');
+                this.updateUI();
+            }
+
+            updateCraftingQueueDisplay() {
+                const queueContainer = document.getElementById('queue-items');
+                
+                if (this.craftingQueue.length === 0) {
+                    queueContainer.innerHTML = '暂无制作任务';
+                    return;
+                }
+
+                let html = '';
+                for (const item of this.craftingQueue) {
+                    const progress = (item.progress / item.totalTime * 100).toFixed(1);
+                    html += `
+                        <div class="queue-item">
+                            <span>${item.recipe.name}</span>
+                            <span>${progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                    `;
+                }
+                queueContainer.innerHTML = html;
+            }
+
+            generateCustomer() {
+                if (this.blockCustomersActive) return;
+                if (this.customers.length >= 8) return;
+
+                const hour = this.gameState.hour;
+                const minute = this.gameState.minute;
+                
+                let baseRate = 0.02;
+                
+                if ((hour >= 11 && hour < 13) || (hour >= 17 && hour < 19)) {
+                    baseRate = 0.06;
+                } else if (hour >= 9 && hour < 21) {
+                    baseRate = 0.03;
+                }
+
+                const weather = this.weatherTypes.find(w => w.name === this.gameState.weather);
+                if (weather) {
+                    baseRate *= weather.customerMultiplier;
+                }
+
+                baseRate *= (1 + this.gameState.reputation / 200);
+
+                if (this.doubleCustomersActive) {
+                    baseRate *= 2;
+                }
+
+                if (Math.random() > baseRate) return;
+
+                const availableProducts = Object.keys(this.products).filter(
+                    id => this.products[id].unlocked
+                );
+
+                const productId = availableProducts[Math.floor(Math.random() * availableProducts.length)];
+                const product = this.products[productId];
+                const quantity = Math.floor(Math.random() * 3) + 1;
+
+                let waitTime = 30000;
+                if (this.upgrades.biggerStall.owned) {
+                    waitTime *= 1.15;
+                }
+                if (weather && weather.moodMultiplier < 1) {
+                    waitTime *= weather.moodMultiplier;
+                }
+
+                const customer = {
+                    id: Date.now() + Math.random(),
+                    productId: productId,
+                    productName: product.name,
+                    quantity: quantity,
+                    price: product.price * quantity,
+                    waitTime: waitTime,
+                    maxWaitTime: waitTime,
+                    color: this.customerColors[Math.floor(Math.random() * this.customerColors.length)],
+                    x: -50
+                };
+
+                this.customers.push(customer);
+                this.renderCustomer(customer);
+            }
+
+            updateCustomers() {
+                this.generateCustomer();
+
+                for (let i = this.customers.length - 1; i >= 0; i--) {
+                    const customer = this.customers[i];
+                    
+                    if (customer.x < 150) {
+                        customer.x += 2;
+                    }
+
+                    customer.waitTime -= 100;
+
+                    const customerEl = document.getElementById(`customer-${customer.id}`);
+                    if (customerEl) {
+                        customerEl.style.left = `${customer.x}px`;
+                        
+                        const waitFill = customerEl.querySelector('.wait-time-fill');
+                        if (waitFill) {
+                            const percentage = (customer.waitTime / customer.maxWaitTime * 100);
+                            waitFill.style.width = `${percentage}%`;
+                            
+                            if (percentage < 30) {
+                                waitFill.style.background = '#FF4444';
+                                customerEl.classList.add('customer-angry');
+                            } else if (percentage < 60) {
+                                waitFill.style.background = '#FFA500';
+                            }
+                        }
+                    }
+
+                    if (customer.waitTime <= 0) {
+                        this.removeCustomer(customer.id);
+                        this.gameState.customersLost += 1;
+                        this.gameState.reputation = Math.max(0, this.gameState.reputation - 2);
+                        this.addLog(`😠 一位顾客等不及离开了...`, 'warning');
+                        this.updateReputationDisplay();
+                    }
+                }
+            }
+
+            renderCustomer(customer) {
+                const gameArea = document.getElementById('street-scene');
+                
+                const customerEl = document.createElement('div');
+                customerEl.id = `customer-${customer.id}`;
+                customerEl.className = 'customer';
+                customerEl.style.left = `${customer.x}px`;
+                customerEl.style.background = customer.color;
+                customerEl.onclick = () => this.serveCustomer(customer.id);
+
+                customerEl.innerHTML = `
+                    <div class="customer-bubble">
+                        <div>${customer.productName} x${customer.quantity}</div>
+                        <div style="color: #FF6347; font-weight: bold;">💰 ${customer.price}</div>
+                    </div>
+                    <div class="wait-time-bar">
+                        <div class="wait-time-fill" style="width: 100%"></div>
+                    </div>
+                `;
+
+                gameArea.appendChild(customerEl);
+            }
+
+            serveCustomer(customerId) {
+                const index = this.customers.findIndex(c => c.id === customerId);
+                if (index === -1) return;
+
+                const customer = this.customers[index];
+
+                if (this.inventory[customer.productId] < customer.quantity) {
+                    this.addLog(`❌ 库存不足！需要 ${customer.quantity} 份 ${customer.productName}`, 'error');
+                    return;
+                }
+
+                this.inventory[customer.productId] -= customer.quantity;
+                this.gameState.gold += customer.price;
+                this.gameState.todayIncome += customer.price;
+                this.gameState.customersServed += 1;
+
+                let repGain = 1;
+                if (this.upgrades.reputationBooster.owned) {
+                    repGain *= 2;
+                }
+                this.gameState.reputation = Math.min(100, this.gameState.reputation + repGain);
+
+                this.removeCustomer(customerId);
+                this.addLog(`💰 售出 ${customer.productName} x${customer.quantity}，收入 ${customer.price} 金币！`, 'success');
+                this.updateUI();
+            }
+
+            removeCustomer(customerId) {
+                const index = this.customers.findIndex(c => c.id === customerId);
+                if (index !== -1) {
+                    this.customers.splice(index, 1);
+                }
+                
+                const customerEl = document.getElementById(`customer-${customerId}`);
+                if (customerEl) {
+                    customerEl.style.opacity = '0';
+                    setTimeout(() => customerEl.remove(), 300);
+                }
+            }
+
+            checkRandomEvent() {
+                if (this.gameState.eventActive) return;
+                if (Math.random() > 0.005) return;
+
+                const availableEvents = this.events.filter(e => Math.random() < e.probability);
+                if (availableEvents.length === 0) return;
+
+                const event = availableEvents[Math.floor(Math.random() * availableEvents.length)];
+                this.triggerEvent(event);
+            }
+
+            triggerEvent(event) {
+                this.gameState.currentEvent = event;
+                this.gameState.eventActive = true;
+
+                document.getElementById('event-title').textContent = `🎭 ${event.name}`;
+                document.getElementById('event-description').textContent = event.description;
+                document.getElementById('event-popup').style.display = 'block';
+
+                this.applyEventEffect(event);
+            }
+
+            applyEventEffect(event) {
+                switch (event.effect) {
+                    case 'blockCustomers':
+                        this.blockCustomersActive = true;
+                        setTimeout(() => {
+                            this.blockCustomersActive = false;
+                            this.addLog('✅ 城管离开了，可以继续营业了！', 'success');
+                        }, event.duration * 1000);
+                        break;
+
+                    case 'doubleCustomers':
+                        this.doubleCustomersActive = true;
+                        setTimeout(() => {
+                            this.doubleCustomersActive = false;
+                            this.addLog('🎪 美食节结束了...', 'info');
+                        }, event.duration * 1000);
+                        break;
+
+                    case 'bonusCustomers':
+                        this.gameState.reputation = Math.min(100, this.gameState.reputation + event.reputationBonus);
+                        for (let i = 0; i < event.bonus; i++) {
+                            setTimeout(() => this.generateCustomer(), i * 500);
+                        }
+                        this.addLog(`👥 来了 ${event.bonus} 位额外顾客！`, 'success');
+                        this.updateReputationDisplay();
+                        break;
+
+                    case 'priceIncrease':
+                        this.priceIncreaseActive = true;
+                        break;
+
+                    case 'bonusGold':
+                        this.gameState.gold += event.bonus;
+                        this.addLog(`🎁 获得 ${event.bonus} 金币！`, 'success');
+                        this.updateGoldDisplay();
+                        break;
+
+                    case 'reputationLoss':
+                        this.gameState.reputation = Math.max(0, this.gameState.reputation - event.loss);
+                        this.addLog(`😞 口碑下降了 ${event.loss} 点...`, 'warning');
+                        this.updateReputationDisplay();
+                        break;
+                }
+            }
+
+            closeEvent() {
+                document.getElementById('event-popup').style.display = 'none';
+                this.gameState.eventActive = false;
+            }
+
+            buyMaterials() {
+                const costMultiplier = this.priceIncreaseActive ? 1.2 : 1;
+                let totalCost = 0;
+                const purchaseAmount = 20;
+
+                const buyList = [
+                    { id: 'tofu', amount: 30 },
+                    { id: 'salt', amount: 20 },
+                    { id: 'chili', amount: 15 },
+                    { id: 'garlic', amount: 12 }
+                ];
+
+                for (const item of buyList) {
+                    const material = this.materials[item.id];
+                    const cost = material.cost * item.amount * costMultiplier;
+                    totalCost += cost;
+                }
+
+                totalCost = Math.round(totalCost);
+
+                if (this.gameState.gold < totalCost) {
+                    this.addLog(`❌ 金币不足！需要 ${totalCost} 金币`, 'error');
+                    return;
+                }
+
+                this.gameState.gold -= totalCost;
+                this.gameState.todayExpense += totalCost;
+
+                for (const item of buyList) {
+                    this.materials[item.id].stock += item.amount;
+                }
+
+                this.priceIncreaseActive = false;
+                this.addLog(`🛒 进货成功！花费 ${totalCost} 金币`, 'success');
+                this.updateUI();
+            }
+
+            unlockRecipe(recipeId) {
+                const product = this.products[recipeId];
+                if (!product) return;
+                if (product.unlocked) {
+                    this.addLog(`❌ 该配方已解锁！`, 'warning');
+                    return;
+                }
+                if (this.gameState.gold < product.unlockCost) {
+                    this.addLog(`❌ 金币不足！需要 ${product.unlockCost} 金币`, 'error');
+                    return;
+                }
+
+                this.gameState.gold -= product.unlockCost;
+                product.unlocked = true;
+                this.addLog(`📖 解锁配方：${product.name}！`, 'success');
+                this.updateUI();
+            }
+
+            buyUpgrade(upgradeId) {
+                const upgrade = this.upgrades[upgradeId];
+                if (!upgrade) return;
+                if (upgrade.owned) {
+                    this.addLog(`❌ 该升级已拥有！`, 'warning');
+                    return;
+                }
+                if (this.gameState.gold < upgrade.cost) {
+                    this.addLog(`❌ 金币不足！需要 ${upgrade.cost} 金币`, 'error');
+                    return;
+                }
+
+                this.gameState.gold -= upgrade.cost;
+                upgrade.owned = true;
+
+                if (upgradeId === 'extraSlot') {
+                    this.gameState.craftSlots += 1;
+                }
+
+                this.addLog(`⬆️ 升级成功：${upgrade.name}！`, 'success');
+                this.updateUI();
+            }
+
+            endDay() {
+                clearInterval(this.gameLoop);
+                this.showDailySummary();
+            }
+
+            showDailySummary() {
+                const profit = this.gameState.todayIncome - this.gameState.todayExpense;
+                
+                const content = `
+                    <div class="summary-item">
+                        <span>日期</span>
+                        <span>第 ${this.gameState.day} 天</span>
+                    </div>
+                    <div class="summary-item income">
+                        <span>💰 今日收入</span>
+                        <span>+${this.gameState.todayIncome}</span>
+                    </div>
+                    <div class="summary-item expense">
+                        <span>💸 今日支出</span>
+                        <span>-${this.gameState.todayExpense}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>😊 服务顾客</span>
+                        <span>${this.gameState.customersServed} 位</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>😠 流失顾客</span>
+                        <span>${this.gameState.customersLost} 位</span>
+                    </div>
+                    <div class="summary-item total ${profit >= 0 ? 'income' : 'expense'}">
+                        <span>📊 今日利润</span>
+                        <span>${profit >= 0 ? '+' : ''}${profit}</span>
+                    </div>
+                `;
+
+                document.getElementById('summary-content').innerHTML = content;
+                document.getElementById('daily-summary').style.display = 'block';
+            }
+
+            nextDay() {
+                document.getElementById('daily-summary').style.display = 'none';
+
+                this.gameState.day += 1;
+                this.gameState.hour = 8;
+                this.gameState.minute = 0;
+                this.gameState.todayIncome = 0;
+                this.gameState.todayExpense = 0;
+                this.gameState.customersServed = 0;
+                this.gameState.customersLost = 0;
+
+                for (const customer of this.customers) {
+                    const el = document.getElementById(`customer-${customer.id}`);
+                    if (el) el.remove();
+                }
+                this.customers = [];
+
+                this.craftingQueue = [];
+
+                this.saveGame();
+
+                this.startGameLoop();
+                this.addLog(`🌅 新的一天开始了！第 ${this.gameState.day} 天`, 'info');
+                this.updateUI();
+            }
+
+            updateUI() {
+                this.updateGoldDisplay();
+                this.updateReputationDisplay();
+                this.updateInventoryDisplay();
+                this.updateMaterialsDisplay();
+                this.updateRecipesDisplay();
+                this.updateUpgradesDisplay();
+                this.updateRecipesUnlockDisplay();
+                this.updateStallInfo();
+            }
+
+            updateGoldDisplay() {
+                document.getElementById('gold').textContent = this.gameState.gold;
+            }
+
+            updateReputationDisplay() {
+                const rep = this.gameState.reputation;
+                let text = '一般';
+                if (rep >= 80) text = '极好';
+                else if (rep >= 60) text = '良好';
+                else if (rep >= 40) text = '一般';
+                else if (rep >= 20) text = '较差';
+                else text = '极差';
+
+                document.getElementById('reputation-text').textContent = text;
+                document.getElementById('reputation-progress').style.width = `${rep}%`;
+            }
+
+            updateInventoryDisplay() {
+                const container = document.getElementById('product-inventory');
+                let html = '';
+
+                for (const [id, product] of Object.entries(this.products)) {
+                    if (!product.unlocked) continue;
+                    const stock = this.inventory[id];
+                    const lowStock = stock < 3;
+                    html += `
+                        <div class="inventory-item product-item">
+                            <span>${product.name}</span>
+                            <span style="color: ${lowStock ? '#FF4444' : '#333'}; font-weight: bold;">
+                                ${stock} 份
+                            </span>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html || '<div style="text-align: center; color: #888;">暂无产品</div>';
+            }
+
+            updateMaterialsDisplay() {
+                const container = document.getElementById('material-inventory');
+                let html = '';
+
+                for (const [id, material] of Object.entries(this.materials)) {
+                    const lowStock = material.stock < 10;
+                    html += `
+                        <div class="inventory-item material-item">
+                            <span>${material.name}</span>
+                            <span style="color: ${lowStock ? '#FF4444' : '#333'}; font-weight: bold;">
+                                ${material.stock}
+                            </span>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html;
+            }
+
+            updateRecipesDisplay() {
+                const container = document.getElementById('craft-recipes');
+                let html = '';
+
+                for (const [id, recipe] of Object.entries(this.recipes)) {
+                    const product = this.products[recipe.productId];
+                    const locked = !product.unlocked;
+                    const queued = this.craftingQueue.some(q => q.recipeId === id);
+
+                    let ingredientsHtml = '';
+                    for (const [matId, amount] of Object.entries(recipe.ingredients)) {
+                        const material = this.materials[matId];
+                        const hasEnough = material.stock >= amount;
+                        ingredientsHtml += `<span style="color: ${hasEnough ? '#333' : '#FF4444'}">${material.name}x${amount}</span> `;
+                    }
+
+                    html += `
+                        <div class="craft-recipe ${locked ? 'locked' : ''} ${queued ? 'queued' : ''}" 
+                             onclick="${locked ? '' : `game.startCrafting('${id}')`}">
+                            <div class="recipe-header">
+                                <span>${recipe.name}</span>
+                                <span style="color: #FF6347;">成本: ${recipe.cost}</span>
+                            </div>
+                            <div class="recipe-details">
+                                需要: ${ingredientsHtml}
+                            </div>
+                            <div class="recipe-details">
+                                制作时间: ${recipe.craftTime}秒 | 售价: ${product.price}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html;
+            }
+
+            updateUpgradesDisplay() {
+                const container = document.getElementById('upgrade-panel');
+                let html = '';
+
+                for (const [id, upgrade] of Object.entries(this.upgrades)) {
+                    const canAfford = this.gameState.gold >= upgrade.cost;
+                    html += `
+                        <div class="upgrade-item ${upgrade.owned ? 'owned' : ''} ${!canAfford && !upgrade.owned ? 'locked' : ''}"
+                             onclick="${upgrade.owned ? '' : `game.buyUpgrade('${id}')`}">
+                            <div class="upgrade-header">
+                                <span>${upgrade.name}</span>
+                                <span class="upgrade-cost">
+                                    ${upgrade.owned ? '✅ 已拥有' : `💰 ${upgrade.cost}`}
+                                </span>
+                            </div>
+                            <div class="upgrade-desc">${upgrade.description}</div>
+                            <div class="upgrade-desc" style="color: #4CAF50; margin-top: 5px;">
+                                效果: ${upgrade.effect}
+                            </div>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html;
+            }
+
+            updateRecipesUnlockDisplay() {
+                const container = document.getElementById('recipe-panel');
+                let html = '';
+
+                for (const [id, product] of Object.entries(this.products)) {
+                    if (product.unlocked) continue;
+                    const canAfford = this.gameState.gold >= product.unlockCost;
+                    html += `
+                        <div class="upgrade-item ${!canAfford ? 'locked' : ''}"
+                             onclick="game.unlockRecipe('${id}')">
+                            <div class="upgrade-header">
+                                <span>📖 ${product.name}</span>
+                                <span class="upgrade-cost">💰 ${product.unlockCost}</span>
+                            </div>
+                            <div class="upgrade-desc">解锁后可制作和销售</div>
+                            <div class="upgrade-desc" style="color: #FF6347; margin-top: 5px;">
+                                售价: ${product.price} 金币/份
+                            </div>
+                        </div>
+                    `;
+                }
+
+                container.innerHTML = html || '<div style="text-align: center; color: #888; padding: 20px;">所有配方已解锁！</div>';
+            }
+
+            updateStallInfo() {
+                document.getElementById('stall-level').textContent = `Lv.${this.gameState.stallLevel}`;
+                document.getElementById('craft-slots').textContent = `${this.craftingQueue.length}/${this.gameState.craftSlots}`;
+                document.getElementById('today-income').textContent = this.gameState.todayIncome;
+                document.getElementById('today-expense').textContent = this.gameState.todayExpense;
+            }
+
+            addLog(message, type = 'info') {
+                const logContainer = document.getElementById('message-log');
+                const entry = document.createElement('div');
+                entry.className = `log-entry log-${type}`;
+                entry.textContent = message;
+                logContainer.appendChild(entry);
+                logContainer.scrollTop = logContainer.scrollHeight;
+
+                while (logContainer.children.length > 50) {
+                    logContainer.removeChild(logContainer.firstChild);
+                }
+            }
+
+            rotateTips() {
+                setInterval(() => {
+                    const tip = this.tips[Math.floor(Math.random() * this.tips.length)];
+                    document.getElementById('current-tip').textContent = tip;
+                }, 10000);
+            }
+
+            saveGame() {
+                const saveData = {
+                    gameState: this.gameState,
+                    products: this.products,
+                    materials: this.materials,
+                    inventory: this.inventory,
+                    upgrades: this.upgrades
+                };
+                localStorage.setItem('mafuGameSave', JSON.stringify(saveData));
+                this.addLog('💾 游戏已保存！', 'success');
+            }
+
+            loadGame() {
+                const saveData = localStorage.getItem('mafuGameSave');
+                if (saveData) {
+                    try {
+                        const data = JSON.parse(saveData);
+                        Object.assign(this.gameState, data.gameState);
+                        Object.assign(this.products, data.products);
+                        Object.assign(this.materials, data.materials);
+                        Object.assign(this.inventory, data.inventory);
+                        Object.assign(this.upgrades, data.upgrades);
+                        this.addLog('📂 游戏已加载！', 'success');
+                    } catch (e) {
+                        this.addLog('❌ 存档加载失败，开始新游戏', 'warning');
+                    }
+                }
+            }
+        }
+
+        const game = new MafuGame();
+        window.onload = () => game.init();
+    </script>
+</body>
+</html>
